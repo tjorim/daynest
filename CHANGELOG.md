@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Pin `@vitest/coverage-v8` exactly like the other apps, so it stays on the same version as `vitest`.
 - Update `sentry-sdk` to v3: `send_default_pii=False` became a `data_collection` setting that keeps the previous restrictions, and the removed `fastapi` extra is dropped.
 - Refuse to start when the retired `MCP_BASE_URL` is set (environment or `.env`) without `MCP_RESOURCE_URL`, or when `MCP_RESOURCE_URL` is set without `OIDC_AUDIENCE`, matching Worktime, Champagnefestival and Travel. `env/dev.env` now sets `OIDC_AUDIENCE=daynest`.
 - Bind MCP OAuth access tokens and discovery to the canonical public MCP URL, with a separate audience for the REST API. Reconnect OAuth clients after the Keycloak cutover.
