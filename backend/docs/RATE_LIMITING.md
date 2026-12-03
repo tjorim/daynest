@@ -8,8 +8,8 @@ independent counters; restarting a worker resets its counters.
 
 Buckets are keyed by client IP and the full route template, including its router
 prefix. Different path parameter values and HTTP methods share a template's
-bucket. Different templates and client IPs have independent buckets. The existing
-trusted-peer handling of Caddy's `X-Real-IP` header is unchanged.
+bucket. Different templates and client IPs have independent buckets; see
+[Client address](#client-address) for how the IP is determined.
 
 Only `/api/health/liveness` and `/api/health/readiness` are exempt (with `/api`
 replaced by the configured `API_PREFIX`). Other REST operations, including
@@ -23,6 +23,26 @@ is explicitly outside this per-IP limit. It retains its own authentication and
 per-integration-client limits; public OAuth discovery is not REST-rate-limited.
 OpenAPI/docs endpoints, unmatched paths and CORS preflight likewise do not execute
 REST operation dependencies.
+
+## Client address
+
+`RATE_LIMIT_TRUSTED_PROXY_IP` names the reverse proxy in front of the API. A
+request's `X-Real-IP` header is used only when the socket peer is exactly that
+address (an IPv4-mapped IPv6 form counts as its IPv4 address) and the request
+carries exactly one well-formed IP address in it. Every other request, including
+one from another container on a private network, is keyed on the socket peer.
+IPv6 addresses share a /64 bucket and IPv4-mapped addresses share the IPv4 bucket.
+
+The setting is empty by default, which trusts no header. A value that is not a
+private IP address (public, loopback, unspecified, scoped or malformed) stops
+startup. Behind a proxy, give the proxy a fixed address, set the variable to it
+and have it overwrite `X-Real-IP` with the client address. While the setting is
+empty or does not match, all visitors behind the proxy share its bucket.
+
+Run Uvicorn with `--no-proxy-headers`, as the backend image does. Otherwise
+Uvicorn may replace the socket peer from `X-Forwarded-For` for the addresses it
+trusts (`127.0.0.1` unless `FORWARDED_ALLOW_IPS` says otherwise) before the
+application compares it. The flag also means `X-Forwarded-Proto` is ignored.
 
 ## Rollout
 
@@ -46,11 +66,6 @@ and streams. Multiple configured windows are supported; a rejection reports the
 longest exhausted window. A 429 is not cacheable and is raised before the route
 handler; it does not make an uncertain earlier write safe to retry. Reconcile
 writes after a timeout rather than automatically replaying them.
-
-Client keys validate `X-Real-IP` only behind the private immediate Caddy peer;
-malformed values fall back to the peer. IPv6 subscribers share a /64 bucket and
-IPv4-mapped addresses share the IPv4 bucket. Keep the API port private and Caddy's
-header replacement enabled; private-peer trust relies on that network boundary.
 
 Counters are fixed-window and process-local; the current Docker command starts
 one worker. Restarting resets counters. Add shared storage before deploying

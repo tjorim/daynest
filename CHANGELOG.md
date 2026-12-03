@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Rate limits take the client address from `X-Real-IP` only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP`, instead of from any private peer, and the backend image runs Uvicorn with `--no-proxy-headers`. Deployments behind a proxy must set the variable, or all visitors share the proxy's limit (#1546).
 - Pin `@vitest/coverage-v8` exactly like the other apps, so it stays on the same version as `vitest`.
 - Update `sentry-sdk` to v3: `send_default_pii=False` became a `data_collection` setting that keeps the previous restrictions, and the removed `fastapi` extra is dropped.
 - Refuse to start when the retired `MCP_BASE_URL` is set (environment or `.env`) without `MCP_RESOURCE_URL`, or when `MCP_RESOURCE_URL` is set without `OIDC_AUDIENCE`, matching Worktime, Champagnefestival and Travel. `env/dev.env` now sets `OIDC_AUDIENCE=daynest`.
