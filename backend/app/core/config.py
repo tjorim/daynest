@@ -87,7 +87,8 @@ class AppSettings(BaseSettings):
     rate_limit_enabled: bool = True
     rate_limit_default: str = "200/minute"
     # Private IP address of the reverse proxy, the only peer whose X-Real-IP
-    # names the client. Empty keys every request on the socket peer.
+    # names the client and whose X-Forwarded-Proto sets the request scheme.
+    # Empty keys every request on the socket peer and keeps its scheme.
     rate_limit_trusted_proxy_ip: str = ""
 
     log_level: str = "INFO"

@@ -42,7 +42,18 @@ empty or does not match, all visitors behind the proxy share its bucket.
 Run Uvicorn with `--no-proxy-headers`, as the backend image does. Otherwise
 Uvicorn may replace the socket peer from `X-Forwarded-For` for the addresses it
 trusts (`127.0.0.1` unless `FORWARDED_ALLOW_IPS` says otherwise) before the
-application compares it. The flag also means `X-Forwarded-Proto` is ignored.
+application compares it.
+
+## Request scheme
+
+The same proxy also decides the request scheme, whether or not rate limiting is
+enabled: its `X-Forwarded-Proto` header is applied when it occurs exactly once
+with the value `http` or `https`. This covers slash redirects, the mounted `/mcp`
+app and the absolute URLs from `request.url_for` (the calendar feed URL and the
+integration token URL). Other peers, and every peer while the setting is empty,
+keep the scheme of their connection. The host always comes from the `Host`
+header, so the proxy must pass it unchanged. OAuth and MCP metadata come from
+`MCP_RESOURCE_URL` and do not depend on either header.
 
 ## Rollout
 

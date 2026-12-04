@@ -37,6 +37,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
 
-# The rate limiter compares the socket peer with RATE_LIMIT_TRUSTED_PROXY_IP, so
-# Uvicorn must not replace it from forwarded headers.
+# The app compares the socket peer with RATE_LIMIT_TRUSTED_PROXY_IP before it
+# trusts a forwarded header, so Uvicorn must not replace the peer from one.
 CMD ["uvicorn", "app.main:app", "--no-proxy-headers", "--host", "0.0.0.0", "--port", "8000"]

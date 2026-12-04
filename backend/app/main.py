@@ -21,6 +21,7 @@ from app.core.errors import (
     handle_unhandled_exception,
     handle_validation_error,
 )
+from app.core.forwarded_proto import ForwardedProtoMiddleware
 from app.core.observability import (
     configure_error_tracking,
     configure_logging,
@@ -234,6 +235,8 @@ app.add_exception_handler(ApiException, handle_api_exception)
 app.add_exception_handler(StarletteHTTPException, handle_http_exception)
 app.add_exception_handler(RequestValidationError, handle_validation_error)
 app.add_exception_handler(Exception, handle_unhandled_exception)
+# Outside routing and every middleware above, so redirects, mounted apps and url_for see the public scheme.
+app.add_middleware(ForwardedProtoMiddleware, trusted_proxy=settings.rate_limit_trusted_proxy_ip)
 # Outermost, so its timing covers everything below it (apps#246).
 app.add_middleware(RequestTimingMiddleware)
 
