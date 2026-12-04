@@ -86,8 +86,11 @@ def test_disabled_limiter_never_rejects():
         assert client.get("/ping").status_code == 200
 
 
-@pytest.mark.parametrize("configured", ["172.30.52.2", ""])
-def test_trusted_proxy_setting_reaches_the_app(configured):
+@pytest.mark.parametrize(
+    ("configured", "expected"),
+    [("172.30.52.2", "172.30.52.2"), (" 172.30.52.2\n", "172.30.52.2"), ("", ""), ("  ", "")],
+)
+def test_trusted_proxy_setting_reaches_the_app(configured, expected):
     # Settings, limiter and middleware are built at import, so read them in a fresh interpreter.
     script = (
         "from app.main import ForwardedProtoMiddleware, app\n"
@@ -102,7 +105,7 @@ def test_trusted_proxy_setting_reaches_the_app(configured):
         text=True,
         check=True,
     )
-    assert result.stdout.strip().splitlines()[-1] == repr((configured, configured))
+    assert result.stdout.strip().splitlines()[-1] == repr((expected, expected))
 
 
 def test_nested_included_router_is_limited_by_template():
