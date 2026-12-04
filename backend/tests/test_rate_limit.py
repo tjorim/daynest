@@ -87,17 +87,22 @@ def test_disabled_limiter_never_rejects():
 
 
 @pytest.mark.parametrize("configured", ["172.30.52.2", ""])
-def test_rate_limit_trusted_proxy_setting_reaches_the_app_limiter(configured):
-    # Settings and limiter are built at import, so read them in a fresh interpreter.
+def test_trusted_proxy_setting_reaches_the_app(configured):
+    # Settings, limiter and middleware are built at import, so read them in a fresh interpreter.
+    script = (
+        "from app.main import ForwardedProtoMiddleware, app\n"
+        "scheme = next(m for m in app.user_middleware if m.cls is ForwardedProtoMiddleware)\n"
+        "print((app.state.limiter.trusted_proxy, scheme.kwargs['trusted_proxy']))"
+    )
     result = subprocess.run(
-        [sys.executable, "-c", "from app.main import app; print(repr(app.state.limiter.trusted_proxy))"],
+        [sys.executable, "-c", script],
         cwd=Path(__file__).resolve().parents[1],
         env={**os.environ, "ENVIRONMENT": "dev", "RATE_LIMIT_TRUSTED_PROXY_IP": configured},
         capture_output=True,
         text=True,
         check=True,
     )
-    assert result.stdout.strip().splitlines()[-1] == repr(configured)
+    assert result.stdout.strip().splitlines()[-1] == repr((configured, configured))
 
 
 def test_nested_included_router_is_limited_by_template():
