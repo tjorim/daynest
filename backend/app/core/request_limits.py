@@ -44,7 +44,8 @@ def _client_key(address: IPv4Address | IPv6Address) -> str:
 
 
 def trusted_proxy_address(value: str) -> str:
-    """Validate and normalise the configured proxy address; empty trusts no proxy."""
+    """Validate and normalise the configured proxy address; empty or blank trusts no proxy."""
+    value = value.strip()
     if not value:
         return value
     address = _unscoped_address(value)

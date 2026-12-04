@@ -33,7 +33,8 @@ carries exactly one well-formed IP address in it. Every other request, including
 one from another container on a private network, is keyed on the socket peer.
 IPv6 addresses share a /64 bucket and IPv4-mapped addresses share the IPv4 bucket.
 
-The setting is empty by default, which trusts no header. A value that is not a
+The setting is empty by default, which trusts no header. Surrounding whitespace
+is ignored, so a blank value counts as empty. Any other value that is not a
 private IP address (public, loopback, unspecified, scoped or malformed) stops
 startup. Behind a proxy, give the proxy a fixed address, set the variable to it
 and have it overwrite `X-Real-IP` with the client address. While the setting is

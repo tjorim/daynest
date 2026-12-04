@@ -228,7 +228,14 @@ def test_only_the_configured_proxy_gets_a_bucket_per_visitor():
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [("", ""), (PROXY, PROXY), (f"::ffff:{PROXY}", PROXY), ("FD00:0::2", "fd00::2")],
+    [
+        ("", ""),
+        (" \t\r\n", ""),
+        (PROXY, PROXY),
+        (f"  {PROXY}\n", PROXY),
+        (f"\t::ffff:{PROXY} ", PROXY),
+        ("FD00:0::2", "fd00::2"),
+    ],
 )
 def test_trusted_proxy_setting_is_normalised(value, expected):
     assert trusted_proxy_address(value) == expected
@@ -236,7 +243,22 @@ def test_trusted_proxy_setting_is_normalised(value, expected):
 
 @pytest.mark.parametrize(
     "value",
-    ["caddy", "172.30.52.0/24", f"{PROXY},10.0.0.1", "8.8.8.8", "127.0.0.1", "::1", "0.0.0.0", "::", "fe80::1%eth0"],
+    [
+        "caddy",
+        "172.30.52.0/24",
+        f"{PROXY},10.0.0.1",
+        "172.30. 52.2",
+        "8.8.8.8",
+        " 8.8.8.8 ",
+        "127.0.0.1",
+        " 127.0.0.1\n",
+        "::1",
+        "0.0.0.0",
+        "::",
+        "fe80::1%eth0",
+        " fe80::1%eth0 ",
+        f"::ffff:{PROXY}%eth0",
+    ],
 )
 def test_trusted_proxy_setting_must_be_a_private_address(value):
     with pytest.raises(ValueError):
