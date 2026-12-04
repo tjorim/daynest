@@ -6,6 +6,8 @@ from urllib.parse import quote_plus
 from pydantic import AnyHttpUrl, Field, PrivateAttr, TypeAdapter, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.core.request_limits import trusted_proxy_address
+
 
 def _read_secret_file(path: str | None) -> str | None:
     if not path:
@@ -84,6 +86,9 @@ class AppSettings(BaseSettings):
     # rate string format, e.g. "200/minute", "10/second", "5000/hour".
     rate_limit_enabled: bool = True
     rate_limit_default: str = "200/minute"
+    # Private IP address of the reverse proxy, the only peer whose X-Real-IP
+    # names the client. Empty keys every request on the socket peer.
+    rate_limit_trusted_proxy_ip: str = ""
 
     log_level: str = "INFO"
     sentry_dsn: str | None = None
@@ -101,6 +106,11 @@ class AppSettings(BaseSettings):
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
+
+    @field_validator("rate_limit_trusted_proxy_ip")
+    @classmethod
+    def _validate_rate_limit_trusted_proxy_ip(cls, value: str) -> str:
+        return trusted_proxy_address(value)
 
     @field_validator("mcp_resource_url")
     @classmethod

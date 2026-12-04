@@ -2,26 +2,28 @@
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.testclient import TestClient
-from starlette.requests import Request
 
 from app.middleware.rate_limit import (
     RateLimitExceeded,
     RequestRateLimiter,
     exempt_paths,
-    get_client_ip,
     handle_rate_limit_exceeded,
     rate_limit,
 )
 
 
-def _build_app(*, limit: str = "2/minute", enabled: bool = True) -> FastAPI:
+def _build_app(*, limit: str = "2/minute", enabled: bool = True, trusted_proxy: str = "") -> FastAPI:
     """Build a throwaway app wired the same way as the real one, but with a tiny limit."""
-    limiter = RequestRateLimiter(limit, enabled=enabled)
+    limiter = RequestRateLimiter(limit, enabled=enabled, trusted_proxy=trusted_proxy)
     app = FastAPI(dependencies=[Depends(rate_limit)])
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, handle_rate_limit_exceeded)
@@ -84,54 +86,18 @@ def test_disabled_limiter_never_rejects():
         assert client.get("/ping").status_code == 200
 
 
-def test_different_client_ips_get_independent_buckets():
-    # TestClient's default simulated peer is the string "testclient", not an
-    # IP, so it would never pass the trusted-proxy check on its own. Pin it
-    # to a private address to simulate "arrived via Caddy" and vary
-    # X-Real-IP per request to simulate different real clients behind it.
-    client = TestClient(_build_app(), client=("172.20.0.2", 12345))
-    assert client.get("/ping", headers={"X-Real-IP": "1.1.1.1"}).status_code == 200
-    assert client.get("/ping", headers={"X-Real-IP": "1.1.1.1"}).status_code == 200
-    assert client.get("/ping", headers={"X-Real-IP": "1.1.1.1"}).status_code == 429
-
-    # A different client IP draws from its own, untouched bucket.
-    assert client.get("/ping", headers={"X-Real-IP": "2.2.2.2"}).status_code == 200
-
-
-def test_get_client_ip_prefers_x_real_ip_header():
-    """Behind Caddy, request.client.host is Caddy's own address, not the real client's."""
-    scope = {
-        "type": "http",
-        "headers": [(b"x-real-ip", b"9.9.9.9")],
-        "client": ("127.0.0.1", 12345),
-    }
-    request = Request(scope)
-
-    assert get_client_ip(request) == "9.9.9.9"
-
-
-def test_get_client_ip_falls_back_to_request_client():
-    scope = {"type": "http", "headers": [], "client": ("10.0.0.5", 12345)}
-    request = Request(scope)
-
-    assert get_client_ip(request) == "10.0.0.5"
-
-
-def test_get_client_ip_ignores_x_real_ip_from_untrusted_public_peer():
-    """A caller reaching the app directly (bypassing Caddy) can't spoof X-Real-IP.
-
-    If the request didn't come from a private-network peer, the header is
-    attacker-controlled — trusting it would let a single caller draw a fresh
-    rate-limit bucket on every request by varying the header value.
-    """
-    scope = {
-        "type": "http",
-        "headers": [(b"x-real-ip", b"9.9.9.9")],
-        "client": ("8.8.8.8", 12345),
-    }
-    request = Request(scope)
-
-    assert get_client_ip(request) == "8.8.8.8"
+@pytest.mark.parametrize("configured", ["172.30.52.2", ""])
+def test_rate_limit_trusted_proxy_setting_reaches_the_app_limiter(configured):
+    # Settings and limiter are built at import, so read them in a fresh interpreter.
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.main import app; print(repr(app.state.limiter.trusted_proxy))"],
+        cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "ENVIRONMENT": "dev", "RATE_LIMIT_TRUSTED_PROXY_IP": configured},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip().splitlines()[-1] == repr(configured)
 
 
 def test_nested_included_router_is_limited_by_template():

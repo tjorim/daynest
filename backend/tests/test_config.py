@@ -89,3 +89,16 @@ def test_retired_mcp_base_url_fails_loudly(monkeypatch: pytest.MonkeyPatch, tmp_
         "OIDC_AUDIENCE=daynest\nMCP_BASE_URL=https://daynest.example/mcp\nMCP_RESOURCE_URL=https://daynest.example/mcp/\n"
     )
     assert AppSettings(_env_file=env_file, environment="dev").mcp_resource_url == "https://daynest.example/mcp/"
+
+
+def test_rate_limit_trusted_proxy_ip_is_read_from_the_environment(monkeypatch: pytest.MonkeyPatch):
+    assert AppSettings(_env_file=None, environment="dev").rate_limit_trusted_proxy_ip == ""
+    monkeypatch.setenv("RATE_LIMIT_TRUSTED_PROXY_IP", "::ffff:172.30.52.2")
+    assert AppSettings(_env_file=None, environment="dev").rate_limit_trusted_proxy_ip == "172.30.52.2"
+
+
+@pytest.mark.parametrize("value", ["caddy", "8.8.8.8", "127.0.0.1"])
+def test_rate_limit_trusted_proxy_ip_rejects_other_values_at_startup(monkeypatch: pytest.MonkeyPatch, value: str):
+    monkeypatch.setenv("RATE_LIMIT_TRUSTED_PROXY_IP", value)
+    with pytest.raises(ValidationError, match="rate_limit_trusted_proxy_ip"):
+        AppSettings(_env_file=None, environment="dev")
