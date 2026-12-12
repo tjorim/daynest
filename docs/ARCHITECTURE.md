@@ -57,6 +57,6 @@ middleware/             ASGI middleware
 ```
 
 Rules: every JSON route declares a response model; routers do not touch the database directly; code used by one domain
-stays in that domain's modules. Tests live in `backend/tests/`. The shared target for all four apps is this layout
-(`main.py`, `core/`, `db/`, `models/`, `schemas/`, `routers/`, `services/`, `mcp/`, `middleware/`); `repositories/` is
+stays in that domain's modules. Tests live in `backend/tests/`. The target layout is
+`main.py`, `core/`, `db/`, `models/`, `schemas/`, `routers/`, `services/`, `mcp/` and `middleware/`; `repositories/` is
 kept here because daynest already has it.
