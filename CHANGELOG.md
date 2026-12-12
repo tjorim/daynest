@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Write Paraglide messages as real files in both the dev server and the build, so a Vite build running beside the dev server no longer breaks it.
 - `RATE_LIMIT_TRUSTED_PROXY_IP` ignores surrounding whitespace instead of refusing to start, and a blank value trusts no proxy, matching Worktime and Bordertax.
 - Behind the proxy, the calendar feed URL, the integration token URL and slash redirects use `https`: the request scheme comes from `X-Forwarded-Proto`, only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP` (#1547).
 - Rate limits take the client address from `X-Real-IP` only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP`, instead of from any private peer, and the backend image runs Uvicorn with `--no-proxy-headers`. Deployments behind a proxy must set the variable, or all visitors share the proxy's limit (#1546).

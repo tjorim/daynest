@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import packageJson from "./package.json";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     redact({
       preset: "full",
@@ -19,6 +19,11 @@ export default defineConfig({
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",
+      // Dev and build share outdir, so both write real files: Paraglide's virtual modules
+      // only resolve in the process that wrote them. Dev groups messages because one module
+      // per message makes page loads several times slower.
+      outputStructure: "message-modules",
+      messageModuleSize: command === "serve" ? 100 : 1,
       strategy: ["globalVariable", "baseLocale"],
       emitTsDeclarations: true,
     }),
@@ -51,4 +56,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
