@@ -15,7 +15,7 @@ integration (`custom_components/`, `dashboard/`) and the `python-daynest` client
 - `backend/` contains the FastAPI service (`app/`, `alembic/`, `tests/`, per-environment files in `env/`)
 - `android/` contains the native Android app; `pebble/` the Pebble watch app
 - `custom_components/` contains the Home Assistant integration, `dashboard/` its Lovelace card and `python-daynest/` the PyPI client library
-- `docs/ARCHITECTURE.md` describes the source layout shared by the four apps (`app/`, `features/<domain>/`, `components/`, `lib/` ...)
+- `docs/ARCHITECTURE.md` describes the source layout (`app/`, `features/<domain>/`, `components/`, `lib/` ...)
 - `docs/` holds contracts, decisions and maintenance guides; `scripts/` the release tooling; `secrets/` the (git-ignored) compose secret files
 - `docker-compose.yml` is the local development stack (PostgreSQL and Keycloak); production runs elsewhere with the same images
 
