@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Cap the browser test job at 30 minutes and stop a pull request run after three failures, so an app that fails to load no longer occupies a runner for hours.
 - CI takes the backend's Python from `actions/setup-python`, so a new Python patch release no longer depends on the pinned uv knowing it.
 - CI runs `python-daynest` on the interpreter each job is named after: the 3.15 job had been testing on the version in `python-daynest/.python-version`.
 - Write Paraglide messages as real files in both the dev server and the build, so a Vite build running beside the dev server no longer breaks it.
