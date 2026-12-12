@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- CI runs `python-daynest` on the interpreter each job is named after: the 3.15 job had been testing on the version in `python-daynest/.python-version`.
 - Write Paraglide messages as real files in both the dev server and the build, so a Vite build running beside the dev server no longer breaks it.
 - `RATE_LIMIT_TRUSTED_PROXY_IP` ignores surrounding whitespace instead of refusing to start, and a blank value trusts no proxy, matching Worktime and Bordertax.
 - Behind the proxy, the calendar feed URL, the integration token URL and slash redirects use `https`: the request scheme comes from `X-Forwarded-Proto`, only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP` (#1547).
