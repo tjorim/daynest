@@ -27,7 +27,7 @@ dependencies = [
     "pywebpush==2.5.0",
     "sentry-sdk==3.1.0",
     "limits==5.8.0",
-    "sse-starlette==3.7.1",
+    "sse-starlette==3.8.0",
     "sqlalchemy==2.1.10",
     "uvicorn[standard]==0.56.0",
 ]
