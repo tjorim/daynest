@@ -189,13 +189,13 @@ importers:
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@inlang/paraglide-js':
-        specifier: ^3.2.2
+        specifier: ^3.5.1
         version: 3.5.1(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@inlang/plugin-m-function-matcher':
-        specifier: ^2.4.4
+        specifier: ^2.4.6
         version: 2.4.6
       '@inlang/plugin-message-format':
-        specifier: ^4.6.2
+        specifier: ^4.6.4
         version: 4.6.4
       '@schedule-x/calendar':
         specifier: ^4.9.2
