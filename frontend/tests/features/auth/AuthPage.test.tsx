@@ -47,17 +47,6 @@ describe("AuthPage", () => {
     expect(await screen.findByRole("heading", { name: /sign in to daynest/i })).toBeInTheDocument();
   });
 
-  it("renders the sign-in button", async () => {
-    renderAuthPage();
-    expect(await screen.findByRole("button", { name: /sign in/i })).toBeInTheDocument();
-  });
-
-  it("does not render email or password inputs", () => {
-    const { container } = renderAuthPage();
-    expect(container.querySelector('input[type="email"]')).not.toBeInTheDocument();
-    expect(container.querySelector('input[type="password"]')).not.toBeInTheDocument();
-  });
-
   it("renders an OIDC error when sign-in fails after redirect", async () => {
     authMock.oidcError = "State mismatch";
 

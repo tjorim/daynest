@@ -61,14 +61,6 @@ def test_error_keeps_response_headers(error_client: TestClient) -> None:
     assert response.json()["code"] == "calendar_token_required"
 
 
-def test_real_endpoint_returns_a_code(client: TestClient) -> None:
-    response = client.get("/api/households/999999")
-
-    assert response.status_code in (401, 404)
-    if response.status_code == 401:
-        assert response.json()["code"] == "not_authenticated"
-
-
 def test_unhandled_handler_answers_json_with_a_request_id_and_no_cause(caplog: pytest.LogCaptureFixture) -> None:
     # The path for an exception raised outside ``observability_middleware`` (Starlette's ServerErrorMiddleware).
     app = FastAPI()

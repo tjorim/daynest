@@ -324,21 +324,6 @@ def test_analytics_routine_streaks_do_not_leak_across_users(client: TestClient, 
     assert response.json()["routines"]["total_completed"] == 0
 
 
-def test_analytics_summary_response_includes_routines_key(client: TestClient, db_session: Session) -> None:
-    user = _create_user(db_session, email="analytics-routines-key@example.com")
-    _auth_as(user)
-    try:
-        response = client.get("/api/analytics/summary")
-    finally:
-        _clear_auth()
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert "routines" in payload
-    assert "streaks" in payload["routines"]
-    assert "daily_completions" in payload["routines"]
-
-
 def test_analytics_suggestions_include_chore_medication_and_load_balancing(
     client: TestClient, db_session: Session
 ) -> None:

@@ -191,22 +191,6 @@ class TestMeEndpoint:
         resp = client.get("/api/auth/me")
         assert resp.status_code == 401
 
-    def test_me_inactive_user_can_be_filtered(self, client: TestClient, db_session: Session) -> None:
-        """Test that inactive users are rejected at the dependency level (tested via oidc provisioning)."""
-        user = _make_user(db_session, email="inactive@example.com", oidc_subject="sub-inactive")
-        user.is_active = False
-        db_session.commit()
-
-        _override_auth(user)
-        try:
-            resp = client.get("/api/auth/me")
-            # The route itself returns the user — the is_active check is in get_current_user.
-            # With the override, it bypasses that check, so the endpoint returns 200 with is_active=False.
-            assert resp.status_code == 200
-            assert resp.json()["is_active"] is False
-        finally:
-            _clear_auth()
-
 
 class TestQueryTokenAuth:
     @pytest.mark.anyio

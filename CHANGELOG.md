@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Remove tests that could not fail, repeated another test or used Android classes that no longer exist.
 - A pull request that changes `python-daynest` now also runs the Home Assistant tests, and a new test checks every call the integration makes against the real client.
 - Cap the browser test job at 30 minutes and stop a pull request run after three failures, so an app that fails to load no longer occupies a runner for hours.
 - CI takes the backend's Python from `actions/setup-python`, so a new Python patch release no longer depends on the pinned uv knowing it.

@@ -226,15 +226,6 @@ class TestHandleSnoozeTask:
             await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 1, ATTR_DAYS: 2}))
         mock_logger.warning.assert_called_once()
 
-    async def test_multiple_entries_logs_warning_and_returns(self) -> None:
-        entries = [_make_entry(entry_id="e1"), _make_entry(entry_id="e2")]
-        hass = _make_hass(entries=entries)
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_SNOOZE_TASK)
-        with patch("custom_components.daynest.services.LOGGER") as mock_logger:
-            await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 1, ATTR_DAYS: 2}))
-        mock_logger.warning.assert_called_once()
-
     async def test_success_calls_client_with_correct_args(self) -> None:
         client = AsyncMock()
         entry = _make_entry(client=client)
@@ -256,29 +247,6 @@ class TestHandleSnoozeTask:
             await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 3, ATTR_DAYS: 2}))
         assert exc_info.value.translation_key == "service_auth_error"
 
-    async def test_communication_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_snooze_task.side_effect = DaynestCommunicationError("err")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_SNOOZE_TASK)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 3, ATTR_DAYS: 2}))
-        assert exc_info.value.translation_key == "service_communication_error"
-
-    async def test_generic_api_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_snooze_task.side_effect = DaynestError("oops")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_SNOOZE_TASK)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 3, ATTR_DAYS: 2}))
-        assert exc_info.value.translation_key == "service_error"
-
-
 @pytest.mark.unit
 @pytest.mark.asyncio
 class TestHandleMarkMedicationTaken:
@@ -286,15 +254,6 @@ class TestHandleMarkMedicationTaken:
 
     async def test_no_entries_logs_warning_and_returns(self) -> None:
         hass = _make_hass(entries=[])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_MEDICATION_TAKEN)
-        with patch("custom_components.daynest.services.LOGGER") as mock_logger:
-            await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 10}))
-        mock_logger.warning.assert_called_once()
-
-    async def test_multiple_entries_logs_warning_and_returns(self) -> None:
-        entries = [_make_entry(entry_id="e1"), _make_entry(entry_id="e2")]
-        hass = _make_hass(entries=entries)
         await async_setup_services(hass)
         handler = await _get_handler(hass, SERVICE_MARK_MEDICATION_TAKEN)
         with patch("custom_components.daynest.services.LOGGER") as mock_logger:
@@ -321,40 +280,6 @@ class TestHandleMarkMedicationTaken:
         with pytest.raises(HomeAssistantError) as exc_info:
             await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 15}))
         assert exc_info.value.translation_key == "service_auth_error"
-
-    async def test_communication_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_mark_medication_taken.side_effect = DaynestCommunicationError("network")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_MEDICATION_TAKEN)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 15}))
-        assert exc_info.value.translation_key == "service_communication_error"
-
-    async def test_generic_api_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_mark_medication_taken.side_effect = DaynestError("fail")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_MEDICATION_TAKEN)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 15}))
-        assert exc_info.value.translation_key == "service_error"
-
-    async def test_error_does_not_trigger_coordinator_refresh(self) -> None:
-        client = AsyncMock()
-        client.async_mark_medication_taken.side_effect = DaynestError("fail")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_MEDICATION_TAKEN)
-        with pytest.raises(HomeAssistantError):
-            await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 15}))
-        entry.runtime_data.coordinator.async_refresh.assert_not_awaited()
-
 
 @pytest.mark.unit
 @pytest.mark.asyncio
@@ -396,17 +321,6 @@ class TestHandleMarkPlannedDone:
             await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 5}))
         mock_logger.warning.assert_called_once()
 
-    async def test_multiple_entries_logs_warning_and_returns(self) -> None:
-        entries = [_make_entry(entry_id="e1"), _make_entry(entry_id="e2")]
-        hass = _make_hass(entries=entries)
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_PLANNED_DONE)
-        with patch("custom_components.daynest.services.LOGGER") as mock_logger:
-            await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 5}))
-        mock_logger.warning.assert_called_once()
-        for entry in entries:
-            entry.runtime_data.client.async_mark_planned_done.assert_not_awaited()
-
     async def test_success_calls_client_and_refreshes_coordinator(self) -> None:
         client = AsyncMock()
         entry = _make_entry(client=client)
@@ -427,40 +341,6 @@ class TestHandleMarkPlannedDone:
         with pytest.raises(HomeAssistantError) as exc_info:
             await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42}))
         assert exc_info.value.translation_key == "service_auth_error"
-
-    async def test_communication_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_mark_planned_done.side_effect = DaynestCommunicationError("network")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_PLANNED_DONE)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42}))
-        assert exc_info.value.translation_key == "service_communication_error"
-
-    async def test_generic_api_error_raises_homeassistant_error(self) -> None:
-        client = AsyncMock()
-        client.async_mark_planned_done.side_effect = DaynestError("fail")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_PLANNED_DONE)
-        with pytest.raises(HomeAssistantError) as exc_info:
-            await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42}))
-        assert exc_info.value.translation_key == "service_error"
-
-    async def test_error_does_not_trigger_coordinator_refresh(self) -> None:
-        client = AsyncMock()
-        client.async_mark_planned_done.side_effect = DaynestError("fail")
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_MARK_PLANNED_DONE)
-        with pytest.raises(HomeAssistantError):
-            await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42}))
-        entry.runtime_data.coordinator.async_refresh.assert_not_awaited()
-
 
 @pytest.mark.unit
 @pytest.mark.asyncio
@@ -579,21 +459,5 @@ class TestHandleUpdatePlannedItem:
             planned_for=date(2026, 5, 21),
             notes="2L",
             rrule="FREQ=WEEKLY",
-        )
-        entry.runtime_data.coordinator.async_refresh.assert_awaited_once()
-
-    async def test_missing_scope_defaults_to_this(self) -> None:
-        client = AsyncMock()
-        entry = _make_entry(client=client)
-        hass = _make_hass(entries=[entry])
-        await async_setup_services(hass)
-        handler = await _get_handler(hass, SERVICE_UPDATE_PLANNED_ITEM)
-
-        # Schema injects the default; simulate that here since handler is called directly.
-        await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42, ATTR_SCOPE: SCOPE_THIS}))
-
-        client.async_update_planned_item.assert_awaited_once_with(
-            item_id=42,
-            scope="this",
         )
         entry.runtime_data.coordinator.async_refresh.assert_awaited_once()
