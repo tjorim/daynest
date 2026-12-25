@@ -4,13 +4,17 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 import packageJson from "./package.json" with { type: "json" };
 
+// Vitest gets a copy of its own: it empties the directory it compiles to, which broke a type check, build or browser test
+// that used `src/paraglide` at the same time or after it.
+const paraglideTestDir = path.resolve(import.meta.dirname, ".vitest/paraglide");
+
 export default defineConfig({
   plugins: [
     react(),
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- paraglide plugin types don't match vitest's plugin type
     paraglideVitePlugin({
       project: "./project.inlang",
-      outdir: "./src/paraglide",
+      outdir: paraglideTestDir,
       strategy: ["globalVariable", "baseLocale"],
       emitTsDeclarations: true,
     }) as any,
@@ -19,9 +23,10 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
   resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
-    },
+    alias: [
+      { find: /^@\/paraglide(\/|$)/, replacement: `${paraglideTestDir}$1` },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "src") },
+    ],
   },
   test: {
     globals: true,
