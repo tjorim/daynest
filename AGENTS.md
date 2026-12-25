@@ -94,7 +94,7 @@ Application UI imports use `@/components/ui/<component>`. Direct Base UI subpath
 ### Tests
 
 - Frontend unit tests live in `frontend/tests/` (Vitest projects `dom`, `node`, `scripts` and `msw`, see `frontend/vitest.config.ts`); `frontend/scripts/*.test.mjs` test the repo scripts. Browser specs live in `frontend/e2e/`.
-- Backend tests live in `backend/tests/` and use an in-memory SQLite database; async tests use `@pytest.mark.anyio`.
+- Backend tests live in `backend/tests/` and use an in-memory SQLite database, or PostgreSQL when `TEST_DATABASE_URL` is set (CI does); async tests use `@pytest.mark.anyio`.
 - Every JSON fixture in a test is typed with a generated API record (see "API contract").
 
 ### Internationalisation
