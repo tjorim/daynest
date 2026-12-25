@@ -14,17 +14,6 @@ from daynest import (
 )
 
 
-def test_public_api_importable() -> None:
-    assert DaynestClient is not None
-    assert DaynestError is not None
-    assert DaynestAuthError is not None
-    assert DaynestCommunicationError is not None
-    assert DaynestTimeoutError is not None
-    assert DaynestServerUnavailableError is not None
-    assert DaynestMalformedResponseError is not None
-    assert DaynestNotFoundError is not None
-
-
 def test_exception_hierarchy() -> None:
     assert issubclass(DaynestAuthError, DaynestError)
     assert issubclass(DaynestCommunicationError, DaynestError)

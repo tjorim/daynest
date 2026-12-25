@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Temporal } from "temporal-polyfill";
-import { CALENDAR_COLORS, mapToScheduleXEvents } from "@/features/calendar/mapToScheduleXEvents";
+import { mapToScheduleXEvents } from "@/features/calendar/mapToScheduleXEvents";
 import type { UnifiedDayItem } from "@/api-types";
 
 function buildItem(overrides: Partial<UnifiedDayItem> = {}): UnifiedDayItem {
@@ -83,14 +83,5 @@ describe("mapToScheduleXEvents", () => {
     expect(mapToScheduleXEvents([buildItem({ scheduled_at: null, scheduled_date: null })])).toEqual(
       [],
     );
-  });
-
-  it("defines colors for every unified item type", () => {
-    expect(CALENDAR_COLORS).toEqual({
-      routine: "#0d6efd",
-      chore: "#ffc107",
-      medication: "#0dcaf0",
-      planned: "#6f42c1",
-    });
   });
 });

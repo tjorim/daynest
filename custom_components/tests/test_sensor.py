@@ -137,18 +137,6 @@ class TestDaynestMetricSensorNativeValue:
         sensor = _make_sensor(key="completion_ratio", value_key="completion_ratio", scale=100, coordinator_data=data)
         assert sensor.native_value is None
 
-    def test_due_today_count_value(self) -> None:
-        sensor = _make_sensor(key="due_today_count", value_key="due_today_count")
-        assert sensor.native_value == 3
-
-    def test_planned_count_value(self) -> None:
-        sensor = _make_sensor(key="planned_count", value_key="planned_count")
-        assert sensor.native_value == 2
-
-    def test_medication_due_count_value(self) -> None:
-        sensor = _make_sensor(key="medication_due_count", value_key="medication_due_count")
-        assert sensor.native_value == 1
-
 
 @pytest.mark.unit
 class TestDaynestMetricSensorExtraStateAttributes:

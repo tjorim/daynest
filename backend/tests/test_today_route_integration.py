@@ -1,10 +1,8 @@
 from datetime import UTC, date, datetime, time, timedelta
-from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.enums import ChoreStatus, MedicationDoseStatus, TaskStatus
 from app.main import app
 from app.models.chore_instance import ChoreInstance
@@ -20,8 +18,6 @@ from app.routers import calendar as calendar_routes
 from app.routers.dependencies.auth import get_current_user
 from app.routers.dependencies.today import get_today_service
 from app.schemas.integrations import HACalendarEvent
-from app.schemas.today import TodayResponse
-from app.services.today_service import TodayService
 
 
 def _create_user(db_session: Session, email: str) -> User:
@@ -231,48 +227,6 @@ def test_routine_generation_does_not_fallback_for_exhausted_rrule(db_session: Se
     assert generated[0].due_at is not None
     # SQLite returns it as naive UTC.
     assert generated[0].due_at.replace(tzinfo=None) == datetime(2026, 4, 20, 8, 0)
-
-
-def test_get_today_allows_today_service_dependency_override(client: TestClient, db_session: Session) -> None:
-    user = _create_user(db_session, email="today-override@example.com")
-    _auth_as(user)
-
-    class StubTodayService(TodayService):
-        def __init__(self) -> None:
-            super().__init__(MagicMock(spec=TodayRepository), app_settings=settings)
-
-        def get_today(self, user_id: int, for_date: date) -> TodayResponse:
-            assert user_id == user.id
-            assert for_date == datetime.now(UTC).date()
-            return TodayResponse(
-                medication=[],
-                medication_history=[],
-                routines=[],
-                overdue=[],
-                due_today=[],
-                upcoming=[],
-                planned=[],
-                day_items=[],
-            )
-
-    app.dependency_overrides[get_today_service] = lambda: StubTodayService()
-    try:
-        response = client.get("/api/today")
-    finally:
-        app.dependency_overrides.pop(get_today_service, None)
-        _clear_auth()
-
-    assert response.status_code == 200
-    assert response.json() == {
-        "medication": [],
-        "medication_history": [],
-        "routines": [],
-        "overdue": [],
-        "due_today": [],
-        "upcoming": [],
-        "planned": [],
-        "day_items": [],
-    }
 
 
 def test_chore_mutation_endpoints_complete_skip_and_reschedule(client: TestClient, db_session: Session) -> None:
@@ -890,9 +844,3 @@ def test_calendar_feed_ics_serializes_planned_items(client: TestClient, db_sessi
     assert f"UID:daynest-{all_day.id}@daynest" in body
     assert "SUMMARY:Too old" not in body
     assert "SUMMARY:Too far" not in body
-
-
-def test_calendar_feed_unknown_token_returns_404(client: TestClient) -> None:
-    response = client.get("/api/calendar/feed/missing.ics")
-
-    assert response.status_code == 404

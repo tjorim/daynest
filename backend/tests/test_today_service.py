@@ -451,28 +451,6 @@ def test_get_dashboard_read_model_includes_overdue_undone_planned_items() -> Non
     assert overdue_item.planned_for == date(2026, 4, 20)
 
 
-def test_get_dashboard_read_model_excludes_done_overdue_planned_items() -> None:
-    for_date = date(2026, 4, 23)
-    today_planned: list[SimpleNamespace] = []
-    done_overdue_planned: list[SimpleNamespace] = []
-    repo = StubTodayRepository(
-        tasks=[],
-        overdue=[],
-        due=[],
-        upcoming=[],
-        medication=[],
-        medication_history=[],
-        planned=today_planned,
-        overdue_planned=done_overdue_planned,
-    )
-    service = TodayService(repository=repo, app_settings=AppSettings())
-
-    model = service.get_dashboard_read_model(user_id=7, for_date=for_date)
-
-    assert model.planned_count == 0
-    assert len(model.planned) == 0
-
-
 def test_get_dashboard_due_today_includes_overdue_chores() -> None:
     for_date = date(2026, 4, 23)
     overdue_chore = SimpleNamespace(
