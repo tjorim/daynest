@@ -22,6 +22,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- Unit tests compile the translations to a directory of their own, so running them no longer breaks a type check, build or browser test in the same checkout.
 - Remove tests that could not fail, repeated another test or used Android classes that no longer exist.
 - CI runs the backend tests on PostgreSQL, the production database, instead of in-memory SQLite. `TEST_DATABASE_URL` does the same locally.
 - Browser tests get a port of their own per checkout and always start their own server, so a local run no longer tests the app of another worktree.
