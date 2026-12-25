@@ -56,6 +56,7 @@ jobs:
               - '.github/workflows/ci.yml'
             home-assistant:
               - 'custom_components/**'
+              - 'python-daynest/**' # the integration's tests use the client from this checkout
               - '.github/workflows/ha-ci.yml'
               - '.github/workflows/ci.yml'
             pebble:
