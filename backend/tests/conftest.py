@@ -1,10 +1,11 @@
+import os
 from collections.abc import Generator
 from contextlib import asynccontextmanager
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import Connection, Engine, create_engine
+from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
@@ -17,23 +18,40 @@ async def _skip_lifespan(app):
     yield
 
 
-@pytest.fixture()
-def db_session() -> Generator[Session]:
-    engine = create_engine(
-        "sqlite+pysqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+# SQLite in memory by default. CI runs the tests on PostgreSQL, the production database, which enforces what SQLite
+# lets pass: foreign keys, column lengths, time zones and the order of rows. Its schema is created once; a test's changes
+# are rolled back.
+POSTGRES_URL = os.environ.get("TEST_DATABASE_URL")
 
+
+@pytest.fixture(scope="session")
+def postgres_engine() -> Generator[Engine]:
+    engine = create_engine(POSTGRES_URL or "")
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    yield engine
+    engine.dispose()
 
-    session = TestingSessionLocal()
-    try:
+
+@pytest.fixture()
+def test_connection(request: pytest.FixtureRequest) -> Generator[Connection]:
+    if POSTGRES_URL:
+        engine = request.getfixturevalue("postgres_engine")
+    else:
+        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        Base.metadata.create_all(bind=engine)
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        yield connection
+        transaction.rollback()
+
+
+@pytest.fixture()
+def db_session(test_connection: Connection) -> Generator[Session]:
+    with Session(
+        test_connection, autoflush=False, expire_on_commit=False, join_transaction_mode="create_savepoint"
+    ) as session:
         yield session
-    finally:
-        session.close()
-        Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture()

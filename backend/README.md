@@ -36,7 +36,8 @@ For PostgreSQL and Keycloak start the local stack from the repository root with 
 uv run pytest          # add --cov for the coverage report; CI fails under the `fail_under` floor in pyproject.toml
 ```
 
-The suite uses an in-memory SQLite database and needs no services. Async tests are marked `@pytest.mark.anyio`.
+The suite uses an in-memory SQLite database and needs no services. CI runs it on PostgreSQL, the production database;
+set `TEST_DATABASE_URL` to an empty PostgreSQL database to do the same (its tables are dropped and created again). Async tests are marked `@pytest.mark.anyio`.
 `tests/test_openapi_snapshot.py` fails when `../frontend/openapi.json` is stale (see "API contract").
 
 ## Lint and type-check
