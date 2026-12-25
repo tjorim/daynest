@@ -53,7 +53,7 @@
     "@tanstack/react-form": "2.0.0-alpha.4",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.6",
     "canvas-confetti": "^1.9.4",
     "cn": "^0.5.2",
     "d3-shape": "^3.2.1",
