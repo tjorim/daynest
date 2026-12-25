@@ -1,18 +1,15 @@
 from __future__ import annotations
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
 
 from app.db.base import Base
 from scripts.check_growth_migrations import main
 
 
-def test_growth_migration_check_accepts_model_schema(
-    db_session: Session,
-    monkeypatch,
-) -> None:
-    bind = db_session.get_bind()
-    monkeypatch.setattr("scripts.check_growth_migrations.create_engine", lambda _: bind)
+def test_growth_migration_check_accepts_model_schema(monkeypatch, tmp_path) -> None:
+    engine = create_engine(f"sqlite:///{tmp_path / 'complete.db'}")
+    Base.metadata.create_all(bind=engine)
+    monkeypatch.setattr("scripts.check_growth_migrations.create_engine", lambda _: engine)
 
     main()
 

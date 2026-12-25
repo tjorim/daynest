@@ -22,6 +22,8 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 
 ### Internal
 
+- CI runs the backend tests on PostgreSQL, the production database, instead of in-memory SQLite. `TEST_DATABASE_URL` does the same locally.
+- Browser tests get a port of their own per checkout and always start their own server, so a local run no longer tests the app of another worktree.
 - A pull request that changes `python-daynest` now also runs the Home Assistant tests, and a new test checks every call the integration makes against the real client.
 - Cap the browser test job at 30 minutes and stop a pull request run after three failures, so an app that fails to load no longer occupies a runner for hours.
 - CI takes the backend's Python from `actions/setup-python`, so a new Python patch release no longer depends on the pinned uv knowing it.
