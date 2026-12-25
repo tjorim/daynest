@@ -17,7 +17,7 @@ dependencies = [
     "google-auth==2.63.7",
     "httpx==0.29.0",
     "icalendar==7.3.3",
-    "fastmcp==4.2.10",
+    "fastmcp==4.2.11",
     "psycopg[binary]==3.3.10",
     "pydantic[email]==2.14.4",
     "pydantic-settings==2.16.4",
