@@ -29,6 +29,7 @@ the allowed scopes are listed in `release.config.json`, and `node scripts/releas
 - `RATE_LIMIT_TRUSTED_PROXY_IP` ignores surrounding whitespace instead of refusing to start, and a blank value trusts no proxy, matching Worktime and Bordertax.
 - Behind the proxy, the calendar feed URL, the integration token URL and slash redirects use `https`: the request scheme comes from `X-Forwarded-Proto`, only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP` (#1547).
 - Rate limits take the client address from `X-Real-IP` only when the request comes from the proxy address in `RATE_LIMIT_TRUSTED_PROXY_IP`, instead of from any private peer, and the backend image runs Uvicorn with `--no-proxy-headers`. Deployments behind a proxy must set the variable, or all visitors share the proxy's limit (#1546).
+- The Home Assistant job in CI keeps its own cache of compiled dependencies. It used to pick up another job's cache and compile them again on almost every run.
 - Pin `@vitest/coverage-v8` exactly like the other apps, so it stays on the same version as `vitest`.
 - Update `sentry-sdk` to v3: `send_default_pii=False` became a `data_collection` setting that keeps the previous restrictions, and the removed `fastapi` extra is dropped.
 - Refuse to start when the retired `MCP_BASE_URL` is set (environment or `.env`) without `MCP_RESOURCE_URL`, or when `MCP_RESOURCE_URL` is set without `OIDC_AUDIENCE`, matching Worktime, Champagnefestival and Travel. `env/dev.env` now sets `OIDC_AUDIENCE=daynest`.

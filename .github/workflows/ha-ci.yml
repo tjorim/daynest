@@ -10,11 +10,14 @@ jobs:
   ha-safety:
     # Python 3.14.2 has no setup-python build for Ubuntu 26.04.
     runs-on: ubuntu-26.04
+    env:
+      UV_CACHE_DIR: /home/runner/.cache/uv-home-assistant
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: custom_components/.python-version
@@ -23,6 +26,17 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.16"
+          # Its cache key is the same for every job on this Python version, so another job's cache would land here.
+          enable-cache: false
+
+      # Several Home Assistant dependencies have no wheel for this Python version and take minutes to compile.
+      # After a lockfile change the previous cache still covers every package that kept its version.
+      - name: Cache compiled dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-home-assistant-ubuntu-26.04-py${{ steps.python.outputs.python-version }}-${{ hashFiles('custom_components/uv.lock') }}
+          restore-keys: uv-home-assistant-ubuntu-26.04-py${{ steps.python.outputs.python-version }}-
 
       - name: Install dependencies
         working-directory: custom_components
