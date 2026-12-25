@@ -39,7 +39,7 @@
     "test:compatibility": "pnpm test:compatibility:runtime && pnpm test:compatibility:browsers"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@inlang/paraglide-js": "^3.5.1",
     "@inlang/plugin-m-function-matcher": "^2.4.6",
     "@inlang/plugin-message-format": "^4.6.4",
