@@ -137,6 +137,7 @@ class TestDaynestMetricSensorNativeValue:
         sensor = _make_sensor(key="completion_ratio", value_key="completion_ratio", scale=100, coordinator_data=data)
         assert sensor.native_value is None
 
+
 @pytest.mark.unit
 class TestDaynestMetricSensorExtraStateAttributes:
     """Tests for DaynestMetricSensor.extra_state_attributes."""

@@ -17,7 +17,6 @@ from custom_components.daynest.services import (
     ATTR_RRULE,
     ATTR_SCOPE,
     ATTR_TITLE,
-    SCOPE_THIS,
     SERVICE_COMPLETE_TASK,
     SERVICE_CREATE_PLANNED_ITEM,
     SERVICE_MARK_MEDICATION_TAKEN,
@@ -247,6 +246,7 @@ class TestHandleSnoozeTask:
             await handler(_make_service_call(**{ATTR_CHORE_INSTANCE_ID: 3, ATTR_DAYS: 2}))
         assert exc_info.value.translation_key == "service_auth_error"
 
+
 @pytest.mark.unit
 @pytest.mark.asyncio
 class TestHandleMarkMedicationTaken:
@@ -280,6 +280,7 @@ class TestHandleMarkMedicationTaken:
         with pytest.raises(HomeAssistantError) as exc_info:
             await handler(_make_service_call(**{ATTR_MEDICATION_DOSE_ID: 15}))
         assert exc_info.value.translation_key == "service_auth_error"
+
 
 @pytest.mark.unit
 @pytest.mark.asyncio
@@ -341,6 +342,7 @@ class TestHandleMarkPlannedDone:
         with pytest.raises(HomeAssistantError) as exc_info:
             await handler(_make_service_call(**{ATTR_PLANNED_ITEM_ID: 42}))
         assert exc_info.value.translation_key == "service_auth_error"
+
 
 @pytest.mark.unit
 @pytest.mark.asyncio

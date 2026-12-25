@@ -99,6 +99,7 @@ class TestSafeInt:
     def test_non_numeric_string_returns_default(self) -> None:
         assert _safe_int("not-a-number") == 0
 
+
 @pytest.mark.unit
 class TestSafeFloat:
     """Tests for the _safe_float helper."""
@@ -120,6 +121,7 @@ class TestSafeFloat:
 
     def test_non_numeric_string_returns_default(self) -> None:
         assert _safe_float("not-a-number") == 0.0
+
 
 @pytest.mark.unit
 class TestMealPlanWindow:
