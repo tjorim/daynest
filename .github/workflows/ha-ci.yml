@@ -32,7 +32,6 @@ jobs:
       # Several Home Assistant dependencies have no wheel for this Python version and take minutes to compile.
       # After a lockfile change the previous cache still covers every package that kept its version.
       - name: Cache compiled dependencies
-        id: uv-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.UV_CACHE_DIR }}
@@ -45,11 +44,6 @@ jobs:
           uv sync --group test
           echo "VIRTUAL_ENV=${{ github.workspace }}/custom_components/.venv" >> "$GITHUB_ENV"
           echo "${{ github.workspace }}/custom_components/.venv/bin" >> "$GITHUB_PATH"
-
-      # Keeps what was compiled here and drops ready-made wheels, which download in seconds.
-      - name: Trim the cache before it is saved
-        if: steps.uv-cache.outputs.cache-hit != 'true'
-        run: uv cache prune --ci
 
       - name: Lint
         working-directory: custom_components
