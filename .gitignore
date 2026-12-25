@@ -9,6 +9,7 @@ dist/
 *.tsbuildinfo
 .vite/
 frontend/src/paraglide/
+frontend/project.inlang/cache/
 custom_components/daynest/frontend/daynest-card.js
 
 # Local dev/runtime artifacts
