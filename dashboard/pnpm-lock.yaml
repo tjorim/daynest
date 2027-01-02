@@ -503,11 +503,11 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  home-assistant-js-websocket@9.10.0:
-    resolution: {integrity: sha512-ZKRsTq9PGfggGOzNdP1rHVIa1gBqgtr48LbKP6CoObbwFhdFAnVvKZsZjBv2FTAadF8LTsc5VQ0cu2y7GakrkA==}
+  home-assistant-js-websocket@9.11.0:
+    resolution: {integrity: sha512-LgLG7F44z16VNIjKR83aBcOnOwuCAHI1GXWRjyJRXdM7ZLP0UUtL9iOxx2wiVYFxLEma6FxRGqUvKMGqCsylbw==}
 
-  intl-messageformat@12.2.1:
-    resolution: {integrity: sha512-GvlBHj5Blu0ro39QT/QEbX3I23GAYvDh9/B+l33NnXjmYe/UoqFgZjNZoqPa6QdWwAliP/i27y5JeKjFkqlbRA==}
+  intl-messageformat@12.2.2:
+    resolution: {integrity: sha512-tDkCDsIeW9iuvFeowjsbwmGZbYUbnqVkanDlgkzUZl1H5Um7Tp7OJEHNeUpW5MQo5MxEM2XzPt8IZJ5TFv47YQ==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -848,8 +848,8 @@ snapshots:
 
   custom-card-helpers@2.2.1(lit@3.3.3):
     dependencies:
-      home-assistant-js-websocket: 9.10.0
-      intl-messageformat: 12.2.1
+      home-assistant-js-websocket: 9.11.0
+      intl-messageformat: 12.2.2
       lit: 3.3.3
       superstruct: 2.0.2
 
@@ -862,9 +862,9 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  home-assistant-js-websocket@9.10.0: {}
+  home-assistant-js-websocket@9.11.0: {}
 
-  intl-messageformat@12.2.1:
+  intl-messageformat@12.2.2:
     dependencies:
       '@formatjs/fast-memoize': 3.1.8
       '@formatjs/icu-messageformat-parser': 3.5.23
